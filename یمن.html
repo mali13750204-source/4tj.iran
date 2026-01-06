@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جایگاه یمن در تجارت دریایی</title>
+    
+    <!-- فایل‌های آفلاین -->
+    <script src="tailwindcss.js"></script>
+    <script src="d3.v7.min.js"></script>
+
+    <!-- فونت و آیکون (آنلاین) -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: '#0f172a',
+                        yemenRed: '#ce1126',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #0f172a;
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* استایل اسلایدها */
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95) translateY(20px);
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 0;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1) translateY(0);
+            z-index: 10;
+        }
+
+        /* استایل مراحل */
+        .step {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease-out;
+            filter: blur(5px);
+        }
+        
+        .step.visible {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+        }
+
+        /* پنل شیشه‌ای */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* انیمیشن نقشه */
+        @keyframes floatMap {
+            0% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-15px) scale(1.02); }
+            100% { transform: translateY(0px) scale(1); }
+        }
+        .map-bg {
+            animation: floatMap 8s ease-in-out infinite;
+        }
+
+        .step-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-left: 10px;
+            border: 2px solid rgba(255,255,255,0.2);
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-slate-950">
+
+    <!-- پس‌زمینه گرافیکی -->
+    <div class="absolute inset-0 z-0 opacity-20 pointer-events-none">
+        <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-red-900 rounded-full blur-[120px] mix-blend-screen"></div>
+        <div class="absolute bottom-0 left-0 w-[600px] h-[600px] bg-blue-900 rounded-full blur-[120px] mix-blend-screen"></div>
+    </div>
+
+    <!-- هدر ثابت -->
+    <header class="fixed top-0 left-0 w-full p-6 flex justify-end items-center z-50">
+        <a href="./index.html" class="flex items-center gap-2 text-sm text-slate-400 hover:text-white transition bg-white/5 px-4 py-2 rounded-full border border-white/10 hover:bg-white/10">
+            <span>بازگشت</span>
+            <i class="ph ph-arrow-left"></i>
+        </a>
+    </header>
+
+    <!-- کانتینر اصلی -->
+    <main class="relative w-full h-full max-w-7xl mx-auto">
+
+        <!-- SLIDE 1: Hero -->
+        <section class="slide active" id="slide-0" data-steps="0">
+            <!-- نقشه یمن -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none -z-10 map-bg opacity-10">
+                <svg viewBox="0 0 800 600" class="w-[700px] h-[500px] md:w-[900px] md:h-[700px] fill-red-600 stroke-red-400 stroke-2">
+                    <path d="M150,150 L200,140 L250,160 L300,150 L350,140 L400,120 L450,130 L500,100 L550,110 L580,150 L560,200 L580,250 L550,300 L500,320 L450,350 L400,380 L350,370 L300,380 L250,360 L200,350 L150,320 L120,280 L100,250 L120,200 Z" style="stroke-linejoin: round; stroke-linecap: round;" />
+                </svg>
+            </div>
+            
+            <div class="text-center">
+                <h1 class="text-6xl md:text-8xl font-extrabold mb-8 leading-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-red-200 to-slate-400 drop-shadow-2xl">
+                    جایگاه یمن در<br>تجارت دریایی
+                </h1>
+                <p class="text-2xl md:text-3xl text-red-400 font-medium bg-red-950/60 px-10 py-4 rounded-full border border-red-500/30 backdrop-blur-md shadow-xl inline-block mb-8">
+                    نظم جدید و ابزار قدرت بیمه
+                </p>
+                <p class="text-slate-300 text-lg max-w-2xl mx-auto leading-relaxed">
+                    بازگشت جریان تجارت بین‌الملل ، تحت امنیت یمن، منهای  رژیم صهیونیستی.
+                </p>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: Importance -->
+        <section class="slide" id="slide-1" data-steps="2">
+            <div class="w-full h-full flex flex-col justify-center">
+                <h2 class="text-4xl font-bold text-blue-400 mb-12 flex items-center gap-4">
+                    <i class="ph ph-globe-hemisphere-east text-5xl"></i>
+                    ۱. اهمیت راهبردی دریای سرخ
+                </h2>
+
+                <div class="w-full">
+                    <!-- Step 1: Key Stats -->
+                    <div class="step" data-step="1">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-12">
+                            <div class="glass-panel p-6 rounded-2xl text-center border-t-4 border-t-blue-500">
+                                <div class="text-3xl font-bold text-white mb-2">۳۰٪</div>
+                                <div class="text-sm text-slate-400">تجارت کانتینری جهان</div>
+                            </div>
+                            <div class="glass-panel p-6 rounded-2xl text-center border-t-4 border-t-red-500">
+                                <div class="text-3xl font-bold text-white mb-2">۱۰۰۰ <span class="text-sm">میلیارد $</span></div>
+                                <div class="text-sm text-slate-400">تجارت آسیا و اروپا</div>
+                            </div>
+                            <div class="glass-panel p-6 rounded-2xl text-center border-t-4 border-t-amber-500">
+                                <div class="text-3xl font-bold text-white mb-2">۶۰۰ <span class="text-sm">میلیارد $</span></div>
+                                <div class="text-sm text-slate-400">تجارت چین و اروپا</div>
+                            </div>
+                            <div class="glass-panel p-6 rounded-2xl text-center border-t-4 border-t-emerald-500">
+                                <div class="text-3xl font-bold text-white mb-2">۲۸٪</div>
+                                <div class="text-sm text-slate-400">نفت و گاز مایع اروپا</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Main Point -->
+                    <div class="step" data-step="2">
+                        <div class="glass-panel p-8 rounded-3xl flex items-center justify-between border-l-8 border-l-red-600">
+                            <div>
+                                <h3 class="text-2xl font-bold text-white mb-2">شریان حیاتی اقتصاد جهانی</h3>
+                                <p class="text-slate-300 text-lg">دریای سرخ سریع‌ترین و به‌صرفه‌ترین مسیر دریایی بین شرق و غرب است.</p>
+                            </div>
+                            <div class="w-16 h-16 rounded-full bg-red-600 flex items-center justify-center animate-pulse">
+                                <i class="ph ph-heartbeat text-3xl text-white"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: Impact (2023 vs 2024) -->
+        <section class="slide" id="slide-2" data-steps="2">
+            <div class="w-full h-full flex flex-col justify-center">
+                <h2 class="text-4xl font-bold text-red-400 mb-10 flex items-center gap-4">
+                    <i class="ph ph-chart-bar text-5xl"></i>
+                    ۲. آثار عملیات یمن بر تجارت
+                </h2>
+
+                <div class="grid md:grid-cols-2 gap-10 items-center">
+                    <!-- Step 1: Table -->
+                    <div class="step w-full" data-step="1">
+                        <div class="glass-panel p-8 rounded-3xl">
+                            <h3 class="text-xl font-bold text-slate-200 mb-6 flex items-center">
+                                <span class="step-badge bg-red-600">۱</span>
+                                مقایسه ۲۰۲۳ و ۲۰۲۴
+                            </h3>
+                            <table class="w-full text-lg">
+                                <thead class="text-slate-400 border-b border-slate-600">
+                                    <tr>
+                                        <th class="text-right pb-4">شاخص</th>
+                                        <th class="text-center pb-4">تغییر</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-700 text-slate-200">
+                                    <tr>
+                                        <td class="py-4">نرخ بیمه جنگی</td>
+                                        <td class="text-center text-red-400 font-bold" dir="ltr">+100% ⬆</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-4">هزینه حمل کانتینر</td>
+                                        <td class="text-center text-red-400 font-bold" dir="ltr">+100% ⬆</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-4">وزن کالای عبوری</td>
+                                        <td class="text-center text-red-400 font-bold" dir="ltr">-50% ⬇</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-4">درآمد کانال سوئز</td>
+                                        <td class="text-center text-red-400 font-bold" dir="ltr">-50% ⬇</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Chart -->
+                    <div class="step w-full h-[350px]" data-step="2">
+                        <div class="glass-panel p-6 rounded-3xl h-full w-full relative border-red-500/20">
+                            <canvas id="impactChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: Strategy (Insurance) -->
+        <section class="slide" id="slide-3" data-steps="2">
+             <div class="w-full h-full flex flex-col justify-center">
+                <h2 class="text-4xl font-bold text-emerald-400 mb-10 flex items-center gap-4">
+                    <i class="ph ph-shield-check text-5xl"></i>
+                    ۳. نظم جدید: بیمه، ابزار قدرت
+                </h2>
+
+                <div class="grid md:grid-cols-2 gap-12 h-full max-h-[500px]">
+                    
+                    <!-- Step 1: Mechanism -->
+                    <div class="step" data-step="1">
+                        <div class="glass-panel p-8 rounded-3xl h-full flex flex-col">
+                            <h3 class="text-2xl font-bold text-white mb-6 flex items-center">
+                                <span class="step-badge bg-emerald-600">۱</span>
+                                سازوکار امنیت‌آفرینی
+                            </h3>
+                            <p class="text-lg text-slate-300 leading-8 mb-6 text-justify">
+                                امنیت یک کالاست و بازار امنیت، همان <span class="text-emerald-400 font-bold">«بازار اطمینان»</span> است. 
+                                یمن با همکاری متحدان، عرضه‌کننده جدید امنیت در دریای سرخ شده است:
+                            </p>
+                            <div class="bg-emerald-900/20 border border-emerald-500/30 p-4 rounded-xl mb-6">
+                                <p class="text-emerald-300 text-center font-bold">
+                                    "بازگشت جریان تجارت جهانی، منهای رژیم صهیونیستی"
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-2 mt-auto">
+                                <span class="bg-slate-700 px-3 py-1 rounded-full text-sm">بازیگران:</span>
+                                <span class="bg-white/10 border border-white/20 px-3 py-1 rounded-full text-sm">ایران</span>
+                                <span class="bg-white/10 border border-white/20 px-3 py-1 rounded-full text-sm">یمن</span>
+                                <span class="bg-white/10 border border-white/20 px-3 py-1 rounded-full text-sm">چین</span>
+                                <span class="bg-white/10 border border-white/20 px-3 py-1 rounded-full text-sm">روسیه</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Benefits Grid -->
+                    <div class="step" data-step="2">
+                        <div class="space-y-4 h-full flex flex-col justify-center">
+                            <h3 class="text-2xl font-bold text-white mb-4 flex items-center">
+                                <span class="step-badge bg-blue-600">۲</span>
+                                دستاوردهای راهبردی
+                            </h3>
+                            
+                            <!-- Box 1 -->
+                            <div class="glass-panel p-5 rounded-xl border-r-4 border-r-blue-500 hover:bg-white/5 transition">
+                                <h4 class="font-bold text-blue-300 mb-1">ایران</h4>
+                                <p class="text-sm text-slate-400">بیمه معتبر بین‌المللی • تقویت محور مقاومت</p>
+                            </div>
+
+                            <!-- Box 2 -->
+                            <div class="glass-panel p-5 rounded-xl border-r-4 border-r-red-600 hover:bg-white/5 transition">
+                                <h4 class="font-bold text-red-400 mb-1">یمن</h4>
+                                <p class="text-sm text-slate-400">تثبیت حاکمیت • شکست محاصره • بهبود معیشت</p>
+                            </div>
+
+                            <!-- Box 3 -->
+                            <div class="glass-panel p-5 rounded-xl border-r-4 border-r-amber-500 hover:bg-white/5 transition">
+                                <h4 class="font-bold text-amber-400 mb-1">چین و روسیه</h4>
+                                <p class="text-sm text-slate-400">حفظ منافع تجاری • تقابل موثر با آمریکا</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+             </div>
+        </section>
+
+    </main>
+
+    <!-- کنترلر -->
+    <footer class="fixed bottom-0 left-0 w-full p-6 flex justify-between items-end z-50 pointer-events-none">
+        <div class="pointer-events-auto flex gap-4">
+            <button onclick="changeSlide(-1)" class="bg-slate-800/80 hover:bg-slate-700 text-white p-4 rounded-full backdrop-blur-md transition border border-slate-700 group">
+                <i class="ph ph-caret-right text-xl group-hover:scale-110 transition"></i>
+            </button>
+            <button onclick="changeSlide(1)" id="btn-next" class="bg-red-700 hover:bg-red-600 text-white p-4 rounded-full backdrop-blur-md transition shadow-lg shadow-red-600/30 group pl-6 pr-6 flex items-center gap-2">
+                <span id="btn-next-text" class="text-sm font-bold">بعدی</span>
+                <i id="btn-next-icon" class="ph ph-caret-left text-xl group-hover:-translate-x-1 transition"></i>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        // Config
+        Chart.defaults.font.family = 'Vazirmatn';
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.scale.grid.color = 'rgba(255,255,255,0.05)';
+        
+        let currentSlideIndex = 0;
+        let slideStepsProgress = {}; 
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let chartInstance = null;
+
+        slides.forEach((slide, index) => {
+            slideStepsProgress[index] = 0;
+            const steps = slide.querySelectorAll('.step');
+            steps.forEach(step => step.classList.remove('visible'));
+        });
+
+        function updateUI() {
+            const nextBtn = document.getElementById('btn-next');
+            const nextBtnText = document.getElementById('btn-next-text');
+            const nextBtnIcon = document.getElementById('btn-next-icon');
+
+            slides.forEach((slide, index) => {
+                if (index === currentSlideIndex) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            const currentSlideEl = slides[currentSlideIndex];
+            const totalStepsInSlide = parseInt(currentSlideEl.getAttribute('data-steps') || 0);
+            const currentStep = slideStepsProgress[currentSlideIndex];
+            
+            if (currentSlideIndex === totalSlides - 1 && currentStep === totalStepsInSlide) {
+                nextBtnText.innerText = "خروج";
+                nextBtnIcon.classList.remove('ph-caret-left');
+                nextBtnIcon.classList.add('ph-sign-out');
+                nextBtn.classList.remove('bg-red-700', 'hover:bg-red-600', 'shadow-red-600/30');
+                nextBtn.classList.add('bg-slate-700', 'hover:bg-slate-600', 'border', 'border-slate-500');
+            } else {
+                nextBtnText.innerText = "بعدی";
+                nextBtnIcon.classList.add('ph-caret-left');
+                nextBtnIcon.classList.remove('ph-sign-out');
+                nextBtn.classList.remove('bg-slate-700', 'hover:bg-slate-600', 'border', 'border-slate-500');
+                nextBtn.classList.add('bg-red-700', 'hover:bg-red-600', 'shadow-red-600/30');
+            }
+        }
+
+        function changeSlide(direction) {
+            const currentSlideEl = slides[currentSlideIndex];
+            const totalStepsInSlide = parseInt(currentSlideEl.getAttribute('data-steps') || 0);
+            const currentStep = slideStepsProgress[currentSlideIndex];
+
+            if (direction === 1) {
+                if (currentSlideIndex === totalSlides - 1 && currentStep === totalStepsInSlide) {
+                    window.location.href = "./index.html";
+                    return;
+                }
+
+                if (currentStep < totalStepsInSlide) {
+                    slideStepsProgress[currentSlideIndex]++;
+                    const stepEl = currentSlideEl.querySelector(`.step[data-step="${slideStepsProgress[currentSlideIndex]}"]`);
+                    if (stepEl) {
+                        stepEl.classList.add('visible');
+                        if (currentSlideIndex === 2 && slideStepsProgress[currentSlideIndex] === 2) {
+                            setTimeout(renderImpactChart, 300);
+                        }
+                    }
+                } else {
+                    if (currentSlideIndex < totalSlides - 1) {
+                        currentSlideIndex++;
+                    }
+                }
+            } else {
+                if (currentStep > 0) {
+                    const stepEl = currentSlideEl.querySelector(`.step[data-step="${currentStep}"]`);
+                    if (stepEl) stepEl.classList.remove('visible');
+                    slideStepsProgress[currentSlideIndex]--;
+                } else {
+                    if (currentSlideIndex > 0) {
+                        currentSlideIndex--;
+                    }
+                }
+            }
+            updateUI();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === ' ') changeSlide(1); 
+            else if (e.key === 'ArrowRight') changeSlide(-1);
+        });
+
+        function renderImpactChart() {
+            if (chartInstance) return; 
+            const ctx = document.getElementById('impactChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['درآمد سوئز', 'وزن کالا', 'هزینه کانتینر', 'نرخ بیمه'],
+                    datasets: [
+                        {
+                            label: '۲۰۲۳',
+                            data: [100, 100, 50, 20], 
+                            backgroundColor: '#3b82f6',
+                            borderRadius: 4
+                        },
+                        {
+                            label: '۲۰۲۴',
+                            data: [50, 50, 100, 100], 
+                            backgroundColor: '#ef4444',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutQuart'
+                    },
+                    plugins: {
+                        legend: { 
+                            position: 'bottom',
+                            labels: { color: '#cbd5e1', font: { family: 'Vazirmatn' } }
+                        },
+                        title: {
+                            display: true,
+                            text: 'شدت تغییرات (شاخص نرمال شده)',
+                            color: '#94a3b8',
+                            font: { family: 'Vazirmatn' }
+                        },
+                        datalabels: { display: false }
+                    },
+                    scales: {
+                        y: { 
+                            display: false,
+                            grid: { display: false }
+                        },
+                        x: { 
+                            grid: { display: false },
+                            ticks: { color: '#cbd5e1', font: { family: 'Vazirmatn' } }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

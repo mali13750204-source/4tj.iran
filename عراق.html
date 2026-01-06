@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اتحاد نفتی ایران و عراق</title>
+    
+    <!-- فایل‌های آفلاین -->
+    <script src="tailwindcss.js"></script>
+    <script src="d3.v7.min.js"></script>
+
+    <!-- فونت و آیکون (آنلاین) -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: '#0f172a',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #0f172a;
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* استایل اسلایدها */
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95) translateY(20px);
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 0;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1) translateY(0);
+            z-index: 10;
+        }
+
+        /* استایل مراحل داخل اسلاید */
+        .step {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease-out;
+            filter: blur(5px);
+        }
+        
+        .step.visible {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+        }
+
+        /* پس‌زمینه شیشه‌ای */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* انیمیشن نقشه */
+        @keyframes floatMap {
+            0% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-15px) scale(1.02); }
+            100% { transform: translateY(0px) scale(1); }
+        }
+        .iraq-map-bg {
+            animation: floatMap 8s ease-in-out infinite;
+        }
+
+        .step-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-left: 10px;
+            border: 2px solid rgba(255,255,255,0.2);
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-slate-900">
+
+    <!-- پس‌زمینه گرافیکی -->
+    <div class="absolute inset-0 z-0 opacity-20 pointer-events-none">
+        <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-600 rounded-full blur-[100px] mix-blend-screen"></div>
+        <div class="absolute bottom-0 left-0 w-[500px] h-[500px] bg-emerald-600 rounded-full blur-[100px] mix-blend-screen"></div>
+    </div>
+
+    <!-- هدر ثابت (فقط دکمه بازگشت) -->
+    <header class="fixed top-0 left-0 w-full p-6 flex justify-end items-center z-50">
+        <a href="./index.html" class="flex items-center gap-2 text-sm text-slate-400 hover:text-white transition bg-white/5 px-4 py-2 rounded-full border border-white/10 hover:bg-white/10">
+            <span>بازگشت</span>
+            <i class="ph ph-arrow-left"></i>
+        </a>
+    </header>
+
+    <!-- کانتینر اصلی اسلایدها -->
+    <main class="relative w-full h-full max-w-7xl mx-auto">
+
+        <!-- SLIDE 1: Title / Hero -->
+        <section class="slide active" id="slide-0" data-steps="0">
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none -z-10 iraq-map-bg opacity-15">
+                <svg viewBox="0 0 800 800" class="w-[600px] h-[600px] md:w-[800px] md:h-[800px] fill-emerald-500 stroke-emerald-400 stroke-2">
+                     <path d="M480,150 L520,180 L550,220 L580,210 L620,250 L610,300 L650,350 L630,400 L580,450 L500,480 L450,550 L400,520 L350,550 L300,520 L280,450 L320,400 L300,350 L350,300 L320,250 L350,200 L400,180 Z M350,550 L380,600 L420,600 L450,550" style="stroke-linejoin: round; stroke-linecap: round;" />
+                    <path d="M285.4,367.6l10.9-18.4l24.4-6.8l12.2-25.1l36.7-16.3l12.9-27.8l29.9-10.2l18.4,4.8l21.1-10.9l23.1,19l19.7,8.2l-2,19.7l31.3,16.3l15,36l36,39.4l-11.6,23.8l10.9,32.6l-19,25.8l-37.4,11.6l-18.4,26.5l-33.3,10.2l-23.8,42.8l-15,6.1l-22.4,45.5l-32-15.6l-20.4,12.2l-29.9-15l-19-46.9l25.8-31.3l-5.4-38.1l23.1-23.8l-8.2-35.4L285.4,367.6z" />
+                </svg>
+            </div>
+            
+            <div class="text-center">
+                <h1 class="text-6xl md:text-8xl font-extrabold mb-8 leading-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-emerald-100 to-slate-400 drop-shadow-2xl">
+                    اتحاد نفتی<br>ایـران و عـراق
+                </h1>
+                <p class="text-2xl md:text-3xl text-emerald-400 font-medium bg-emerald-950/60 px-10 py-4 rounded-full border border-emerald-500/30 backdrop-blur-md shadow-xl inline-block mb-8">
+                    طرح راهبردی پالایشگاه‌سازی فراسرزمینی
+                </p>
+                <p class="text-slate-300 text-lg max-w-2xl mx-auto leading-relaxed">
+                    احداث پالایشگاه با نفت عراق، راهبردی هوشمندانه برای رشد اقتصادی، تثبیت بازار صادراتی و خنثی‌سازی فشارهای تحریمی آمریکا از طریق پیوند عمیق انرژی میان دو کشور
+                </p>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: Capacity & Scenarios -->
+        <section class="slide" id="slide-1" data-steps="2">
+            <div class="w-full h-full flex flex-col justify-center">
+                <h2 class="text-4xl font-bold text-blue-400 mb-12 flex items-center gap-4">
+                    <i class="ph ph-factory text-5xl"></i>
+                    ۱. ظرفیت‌ها و چگونگی اجرا
+                </h2>
+
+                <div class="grid md:grid-cols-2 gap-12 w-full">
+                    
+                    <!-- Step 1 -->
+                    <div class="step" data-step="1">
+                        <div class="glass-panel p-8 rounded-3xl h-full flex flex-col justify-center">
+                            <h3 class="text-2xl font-bold text-white mb-8 flex items-center">
+                                <span class="step-badge bg-blue-600">۱</span>
+                                اهداف تولید نفت عراق
+                            </h3>
+                            <div class="space-y-6">
+                                <div class="flex items-center justify-between bg-blue-900/40 p-6 rounded-2xl border border-blue-500/20">
+                                    <span class="text-blue-200 text-xl">هدف تولید</span>
+                                    <div class="text-right">
+                                        <div class="text-4xl font-bold text-white">۶.۵</div>
+                                        <div class="text-sm text-blue-300">میلیون بشکه</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between bg-slate-800/40 p-6 rounded-2xl border border-slate-600/30">
+                                    <span class="text-slate-300 text-xl">نیاز پالایشی</span>
+                                    <div class="text-right">
+                                        <div class="text-4xl font-bold text-slate-200">۱.۲</div>
+                                        <div class="text-sm text-slate-400">میلیون بشکه</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="mt-8 text-slate-300 text-lg leading-8 text-justify">
+                                عراق برای دستیابی به این حجم از تولید، نیازمند بازار تضمین شده و فناوری پالایش است. ایران حلقه مفقوده این زنجیره ارزش است.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="step" data-step="2">
+                        <div class="glass-panel p-8 rounded-3xl h-full flex flex-col justify-center border-emerald-500/30 shadow-[0_0_50px_-10px_rgba(16,185,129,0.1)]">
+                            <h3 class="text-2xl font-bold text-white mb-8 flex items-center">
+                                <span class="step-badge bg-emerald-600">۲</span>
+                                سناریوهای پیشنهادی ساخت
+                            </h3>
+                            <table class="w-full text-lg">
+                                <thead class="text-slate-400 border-b border-slate-600">
+                                    <tr>
+                                        <th class="text-right pb-4 px-2">ظرفیت</th>
+                                        <th class="text-center pb-4 px-2">هزینه ($)</th>
+                                        <th class="text-left pb-4 px-2">زمان</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-slate-200 divide-y divide-slate-700">
+                                    <tr><td class="py-5 px-2">۱۰۰ هزار</td><td class="text-center text-emerald-400">۲.۵ م</td><td class="text-left">۲-۳ سال</td></tr>
+                                    <tr class="bg-emerald-500/10 font-bold text-xl">
+                                        <td class="py-6 px-2 text-emerald-300">۲۰۰ هزار</td>
+                                        <td class="text-center text-emerald-300">۴.۵ م</td>
+                                        <td class="text-left text-emerald-300">۳-۵ سال</td>
+                                    </tr>
+                                    <tr><td class="py-5 px-2">۳۰۰ هزار</td><td class="text-center text-emerald-400">۷.۵ م</td><td class="text-left">۵-۷ سال</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: Economic Impact -->
+        <section class="slide" id="slide-2" data-steps="2">
+            <div class="w-full h-full flex flex-col justify-center">
+                <h2 class="text-4xl font-bold text-emerald-400 mb-12 flex items-center gap-4">
+                    <i class="ph ph-chart-line-up text-5xl"></i>
+                    ۲. دستاوردهای اقتصادی
+                </h2>
+
+                <div class="w-full space-y-8">
+                    <!-- Step 1: Stats -->
+                    <div class="step" data-step="1">
+                        <div class="grid grid-cols-3 gap-8">
+                            <div class="glass-panel p-8 rounded-2xl border-b-4 border-b-emerald-500 hover:-translate-y-2 transition duration-500">
+                                <div class="text-slate-400 mb-2">سود خالص سالانه</div>
+                                <div class="text-4xl font-bold text-white">۱.۲ <span class="text-sm font-normal text-slate-500">میلیارد دلار</span></div>
+                            </div>
+                            <div class="glass-panel p-8 rounded-2xl border-b-4 border-b-blue-500 hover:-translate-y-2 transition duration-500">
+                                <div class="text-slate-400 mb-2">رشد تولید ناخالص</div>
+                                <div class="text-4xl font-bold text-white">۰.۳٪ <span class="text-sm font-normal text-slate-500">افزایش</span></div>
+                            </div>
+                            <div class="glass-panel p-8 rounded-2xl border-b-4 border-b-amber-500 hover:-translate-y-2 transition duration-500">
+                                <div class="text-slate-400 mb-2">هدف تجارت دوجانبه</div>
+                                <div class="text-4xl font-bold text-white">۲۰ <span class="text-sm font-normal text-slate-500">میلیارد دلار</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Chart -->
+                    <div class="step w-full h-[400px]" data-step="2">
+                        <div class="glass-panel p-6 rounded-3xl h-full w-full relative">
+                            <canvas id="economicChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: Strategic Impact -->
+        <section class="slide" id="slide-3" data-steps="2">
+             <div class="w-full h-full flex flex-col justify-center">
+                <h2 class="text-4xl font-bold text-red-400 mb-12 flex items-center gap-4">
+                    <i class="ph ph-shield-check text-5xl"></i>
+                    ۳. دستاوردهای راهبردی و امنیتی
+                </h2>
+
+                <div class="grid md:grid-cols-2 gap-16 items-center">
+                    
+                    <!-- Step 1: Concept -->
+                    <div class="step" data-step="1">
+                        <h3 class="text-2xl font-bold text-white mb-6 flex items-center">
+                            <span class="step-badge bg-red-600">۱</span>
+                            الگوی وابستگی متقابل
+                        </h3>
+                        <p class="text-xl text-slate-300 leading-9 text-justify mb-8">
+                            با احداث پالایشگاه مشترک، نفت خام عراق در خاک ایران پالایش می‌شود. این درهم‌تنیدگی زیرساختی، <span class="text-red-400 font-bold">هزینه تحریم را برای آمریکا غیرقابل تحمل می‌کند.</span>
+                        </p>
+                        
+                        <div class="bg-red-950/30 border-r-4 border-red-500 p-6 rounded-r-xl">
+                            <div class="text-red-400 font-bold mb-2 text-lg">تجربه تاریخی (آبان ۱۳۹۷):</div>
+                            <p class="text-slate-400">
+                                در دور قبلی تحریم‌ها، صادرات نفت متوقف شد اما صادرات گاز و برق ادامه یافت. چرا؟ چون زیرساخت عراق به آن وابسته بود. پالایشگاه، نفت را هم به همین سرنوشت دچار می‌کند.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Roadmap -->
+                    <div class="step" data-step="2">
+                        <div class="glass-panel p-10 rounded-[3rem] relative overflow-hidden">
+                            <!-- Line -->
+                            <div class="absolute right-14 top-10 bottom-10 w-1 bg-slate-700"></div>
+
+                            <div class="relative z-10 space-y-10 pr-4">
+                                <div class="flex items-start gap-6">
+                                    <div class="w-10 h-10 rounded-full bg-slate-600 border-4 border-slate-800 flex items-center justify-center shrink-0 z-10">
+                                        <i class="ph ph-handshake text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-xl font-bold text-slate-200">مطلوبیت اجرایی</h4>
+                                        <p class="text-slate-400 mt-1">سهامداری مشترک = تضمین خوراک</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-6">
+                                    <div class="w-10 h-10 rounded-full bg-blue-600 border-4 border-slate-800 flex items-center justify-center shrink-0 z-10">
+                                        <i class="ph ph-map-pin text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-xl font-bold text-blue-300">توسعه منطقه‌ای</h4>
+                                        <p class="text-slate-400 mt-1">اشتغال پایدار در کرمانشاه و ایلام</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-start gap-6">
+                                    <div class="w-10 h-10 rounded-full bg-emerald-600 border-4 border-slate-800 flex items-center justify-center shrink-0 z-10 animate-pulse">
+                                        <i class="ph ph-check text-white"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-xl font-bold text-emerald-400">نتیجه نهایی</h4>
+                                        <p class="text-slate-400 mt-1">خروج همیشگی از لیست تحریم‌پذیرها</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+             </div>
+        </section>
+
+    </main>
+
+    <!-- کنترلر پایین صفحه -->
+    <footer class="fixed bottom-0 left-0 w-full p-6 flex justify-between items-end z-50 pointer-events-none">
+        <div class="pointer-events-auto flex gap-4">
+            <button onclick="changeSlide(-1)" class="bg-slate-800/80 hover:bg-slate-700 text-white p-4 rounded-full backdrop-blur-md transition border border-slate-700 group">
+                <i class="ph ph-caret-right text-xl group-hover:scale-110 transition"></i>
+            </button>
+            <button onclick="changeSlide(1)" id="btn-next" class="bg-emerald-600 hover:bg-emerald-500 text-white p-4 rounded-full backdrop-blur-md transition shadow-lg shadow-emerald-500/30 group pl-6 pr-6 flex items-center gap-2">
+                <span id="btn-next-text" class="text-sm font-bold">بعدی</span>
+                <i id="btn-next-icon" class="ph ph-caret-left text-xl group-hover:-translate-x-1 transition"></i>
+            </button>
+        </div>
+        <!-- متن اندیشکده حذف شد -->
+    </footer>
+
+    <script>
+        // Chart Config
+        Chart.defaults.font.family = 'Vazirmatn';
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.scale.grid.color = '#334155';
+        
+        // State Management
+        let currentSlideIndex = 0;
+        let slideStepsProgress = {}; // Tracks step progress per slide
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let chartInstance = null;
+
+        // Initialize Steps Progress
+        slides.forEach((slide, index) => {
+            slideStepsProgress[index] = 0;
+            const steps = slide.querySelectorAll('.step');
+            steps.forEach(step => step.classList.remove('visible'));
+        });
+
+        // Update UI
+        function updateUI() {
+            const nextBtn = document.getElementById('btn-next');
+            const nextBtnText = document.getElementById('btn-next-text');
+            const nextBtnIcon = document.getElementById('btn-next-icon');
+
+            // 1. Slide Visibility
+            slides.forEach((slide, index) => {
+                if (index === currentSlideIndex) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            // 2. Check for EXIT condition
+            // شرط: اسلاید آخر باشد + تمام مراحل آن اسلاید نمایش داده شده باشد
+            const currentSlideEl = slides[currentSlideIndex];
+            const totalStepsInSlide = parseInt(currentSlideEl.getAttribute('data-steps') || 0);
+            const currentStep = slideStepsProgress[currentSlideIndex];
+            
+            if (currentSlideIndex === totalSlides - 1 && currentStep === totalStepsInSlide) {
+                // تبدیل دکمه به خروج
+                nextBtnText.innerText = "خروج";
+                nextBtnIcon.classList.remove('ph-caret-left');
+                nextBtnIcon.classList.add('ph-sign-out');
+                nextBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500', 'shadow-emerald-500/30');
+                nextBtn.classList.add('bg-red-600', 'hover:bg-red-500', 'shadow-red-500/30');
+            } else {
+                // حالت عادی (بعدی)
+                nextBtnText.innerText = "بعدی";
+                nextBtnIcon.classList.add('ph-caret-left');
+                nextBtnIcon.classList.remove('ph-sign-out');
+                nextBtn.classList.remove('bg-red-600', 'hover:bg-red-500', 'shadow-red-500/30');
+                nextBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500', 'shadow-emerald-500/30');
+            }
+        }
+
+        function changeSlide(direction) {
+            const currentSlideEl = slides[currentSlideIndex];
+            const totalStepsInSlide = parseInt(currentSlideEl.getAttribute('data-steps') || 0);
+            const currentStep = slideStepsProgress[currentSlideIndex];
+
+            // --- حرکت به جلو (Next) ---
+            if (direction === 1) {
+                
+                // بررسی دکمه خروج (اگر در مرحله آخر هستیم و دوباره کلیک شد)
+                if (currentSlideIndex === totalSlides - 1 && currentStep === totalStepsInSlide) {
+                    window.location.href = "./index.html";
+                    return;
+                }
+
+                // اگر هنوز مراحلی در اسلاید فعلی باقی مانده است
+                if (currentStep < totalStepsInSlide) {
+                    slideStepsProgress[currentSlideIndex]++;
+                    const stepEl = currentSlideEl.querySelector(`.step[data-step="${slideStepsProgress[currentSlideIndex]}"]`);
+                    if (stepEl) {
+                        stepEl.classList.add('visible');
+                        
+                        // رندر کردن چارت
+                        if (currentSlideIndex === 2 && slideStepsProgress[currentSlideIndex] === 2) {
+                            setTimeout(renderEconomicChart, 300);
+                        }
+                    }
+                } else {
+                    // اگر مراحل تمام شده، برو اسلاید بعد
+                    if (currentSlideIndex < totalSlides - 1) {
+                        currentSlideIndex++;
+                    }
+                }
+            } 
+            // --- حرکت به عقب (Prev) ---
+            else {
+                // اگر در مراحل جلو رفته‌ایم، برگرد عقب (مخفی کن)
+                if (currentStep > 0) {
+                    const stepEl = currentSlideEl.querySelector(`.step[data-step="${currentStep}"]`);
+                    if (stepEl) stepEl.classList.remove('visible');
+                    slideStepsProgress[currentSlideIndex]--;
+                } else {
+                    // اگر مراحل صفر است، برو اسلاید قبلی
+                    if (currentSlideIndex > 0) {
+                        currentSlideIndex--;
+                    }
+                }
+            }
+            
+            // به‌روزرسانی UI در پایان
+            updateUI();
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === ' ') {
+                changeSlide(1); 
+            } else if (e.key === 'ArrowRight') {
+                 changeSlide(-1);
+            }
+        });
+
+        // Render Chart Function
+        function renderEconomicChart() {
+            if (chartInstance) return; 
+            const ctx = document.getElementById('economicChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['وضعیت فعلی', 'سناریو ۱۰۰ هزار', 'سناریو ۲۰۰ هزار', 'سناریو ۳۰۰ هزار'],
+                    datasets: [{
+                        label: 'سود خالص (میلیون دلار)',
+                        data: [0, 630, 1200, 1900],
+                        backgroundColor: ['#334155', '#3b82f6', '#10b981', '#f59e0b'],
+                        borderRadius: 8,
+                        borderWidth: 0,
+                        barPercentage: 0.6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutQuart'
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            color: 'white',
+                            anchor: 'end',
+                            align: 'top',
+                            font: { family: 'Vazirmatn', size: 14, weight: 'bold' },
+                            formatter: (val) => val > 0 ? val + ' M$' : ''
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            grid: { color: 'rgba(255,255,255,0.1)' },
+                            ticks: { color: '#94a3b8', font: { family: 'Vazirmatn' } }
+                        },
+                        x: { 
+                            grid: { display: false },
+                            ticks: { color: '#e2e8f0', font: { family: 'Vazirmatn', size: 12 } }
+                        }
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+        }
+    </script>
+</body>
+</html>

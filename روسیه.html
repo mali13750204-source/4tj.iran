@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طرح راهبردی خزر استریم</title>
+    
+    <!-- فایل‌های آفلاین -->
+    <script src="tailwindcss.js"></script>
+    <script src="d3.v7.min.js"></script>
+
+    <!-- فونت و آیکون (آنلاین) -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Vazirmatn', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: '#0f172a',
+                        russiaBlue: '#1d4ed8',
+                        russiaRed: '#b91c1c',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #0f172a;
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* استایل اسلایدها */
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95) translateY(20px);
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 0;
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: scale(1) translateY(0);
+            z-index: 10;
+        }
+
+        /* استایل مراحل */
+        .step {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease-out;
+            filter: blur(5px);
+        }
+        
+        .step.visible {
+            opacity: 1;
+            transform: translateY(0);
+            filter: blur(0);
+        }
+
+        /* پنل شیشه‌ای */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* انیمیشن نقشه */
+        @keyframes floatMap {
+            0% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-15px) scale(1.02); }
+            100% { transform: translateY(0px) scale(1); }
+        }
+        .map-bg {
+            animation: floatMap 8s ease-in-out infinite;
+        }
+
+        .step-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-left: 10px;
+            border: 2px solid rgba(255,255,255,0.2);
+            font-size: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-slate-950">
+
+    <!-- پس‌زمینه گرافیکی -->
+    <div class="absolute inset-0 z-0 opacity-20 pointer-events-none">
+        <div class="absolute top-0 right-0 w-[600px] h-[600px] bg-blue-900 rounded-full blur-[120px] mix-blend-screen"></div>
+        <div class="absolute bottom-0 left-0 w-[600px] h-[600px] bg-red-900 rounded-full blur-[120px] mix-blend-screen"></div>
+    </div>
+
+    <!-- هدر ثابت -->
+    <header class="fixed top-0 left-0 w-full p-6 flex justify-end items-center z-50">
+        <a href="./index.html" class="flex items-center gap-2 text-sm text-slate-400 hover:text-white transition bg-white/5 px-4 py-2 rounded-full border border-white/10 hover:bg-white/10">
+            <span>بازگشت</span>
+            <i class="ph ph-arrow-left"></i>
+        </a>
+    </header>
+
+    <!-- کانتینر اصلی -->
+    <main class="relative w-full h-full max-w-7xl mx-auto">
+
+        <!-- SLIDE 1: Hero -->
+        <section class="slide active" id="slide-0" data-steps="0">
+            <!-- پس‌زمینه شماتیک دریای خزر -->
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none -z-10 map-bg opacity-10">
+                <svg viewBox="0 0 800 600" class="w-[700px] h-[500px] md:w-[900px] md:h-[700px] fill-blue-600 stroke-blue-400 stroke-2">
+                    <!-- شکل حدودی دریای خزر -->
+                    <path d="M300,50 C350,50 380,100 390,150 C400,200 420,250 430,300 C440,350 450,400 420,450 C390,500 350,550 300,550 C250,550 200,500 210,400 C220,300 200,200 220,100 C230,50 280,50 300,50 Z" style="stroke-linejoin: round; stroke-linecap: round;" />
+                </svg>
+            </div>
+            
+            <div class="text-center">
+                <h1 class="text-6xl md:text-8xl font-extrabold mb-8 leading-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-blue-200 to-red-400 drop-shadow-2xl">
+                    طرح راهبردی<br>خـزر استـریم
+                </h1>
+                <p class="text-2xl md:text-3xl text-blue-400 font-medium bg-slate-900/60 px-10 py-4 rounded-full border border-blue-500/30 backdrop-blur-md shadow-xl inline-block mb-8">
+                    تبدیل ایران به هاب انرژی منطقه
+                </p>
+                <p class="text-slate-300 text-lg max-w-2xl mx-auto leading-relaxed">
+                    بازتعریف و ارتقای نقش راهبردی ایران در ژئوپلتیک منطقە و جریان انرژی جهان
+                </p>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: Problem (Russia's Dilemma) -->
+        <section class="slide" id="slide-1" data-steps="2">
+            <div class="w-full h-full flex flex-col justify-center">
+                <h2 class="text-4xl font-bold text-red-500 mb-12 flex items-center gap-4">
+                    <i class="ph ph-warning-circle text-5xl"></i>
+                    ۱. مخمصه گازی روسیه
+                </h2>
+
+                <div class="grid md:grid-cols-2 gap-10 items-center">
+                    
+                    <!-- Step 1: Text -->
+                    <div class="step" data-step="1">
+                        <div class="glass-panel p-8 rounded-3xl">
+                            <h3 class="text-xl font-bold text-white mb-6 flex items-center">
+                                <span class="step-badge bg-red-600">۱</span>
+                                بازار از دست رفته اروپا
+                            </h3>
+                            <ul class="space-y-4 text-slate-300 text-lg leading-8">
+                                <li class="flex items-start gap-3">
+                                    <i class="ph ph-x-circle text-red-500 mt-1"></i>
+                                    <span>از دست رفتن بازار ۲۰۰ میلیارد مترمکعبی گاز اروپا.</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="ph ph-trend-down text-red-500 mt-1"></i>
+                                    <span>اجبار به ارائه تخفیف‌های کلان (۳۵ تا ۵۵ درصد) به چین.</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="ph ph-wallet text-red-500 mt-1"></i>
+                                    <span>سقوط ۶۰ درصدی درآمد صادراتی گاز.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Chart -->
+                    <div class="step w-full h-[400px]" data-step="2">
+                        <div class="glass-panel p-6 rounded-3xl h-full w-full relative">
+                            <canvas id="revenueChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: Solution (Comparison) -->
+        <section class="slide" id="slide-2" data-steps="2">
+            <div class="w-full h-full flex flex-col justify-center">
+                <h2 class="text-4xl font-bold text-blue-400 mb-10 flex items-center gap-4">
+                    <i class="ph ph-pipeline text-5xl"></i>
+                    ۲. چرا خزر استریم؟ (مقایسه گزینه‌ها)
+                </h2>
+
+                <div class="w-full">
+                    <!-- Step 1: Concept -->
+                    <div class="step mb-8" data-step="1">
+                        <div class="flex items-center gap-6 justify-center bg-blue-900/20 p-4 rounded-2xl border border-blue-500/30">
+                            <i class="ph ph-info text-3xl text-blue-400"></i>
+                            <p class="text-xl text-white">
+                                <span class="font-bold text-blue-300">خزر استریم:</span>
+                                احداث دو خط لوله دریایی از روسیه به ایران با ظرفیت <span class="text-emerald-400 font-bold">۷۳ میلیارد مترمکعب</span> (۵۰٪ بیشتر از نورد استریم).
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Table -->
+                    <div class="step" data-step="2">
+                        <div class="glass-panel p-8 rounded-3xl">
+                            <table class="w-full text-lg">
+                                <thead class="text-slate-400 border-b border-slate-600">
+                                    <tr>
+                                        <th class="text-right pb-4 px-4">مسیر</th>
+                                        <th class="text-center pb-4 px-4">ظرفیت</th>
+                                        <th class="text-left pb-4 px-4">ریسک سیاسی/امنیتی</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="text-slate-200 divide-y divide-slate-700">
+                                    <tr class="opacity-60">
+                                        <td class="py-5 px-4">غربی (آذربایجان)</td>
+                                        <td class="text-center text-slate-400">۱۰ م.م.م</td>
+                                        <td class="text-left text-red-400">بسیار بالا (تنش باکو)</td>
+                                    </tr>
+                                    <tr class="opacity-60">
+                                        <td class="py-5 px-4">شرقی (آسیای مرکزی)</td>
+                                        <td class="text-center text-slate-400">۳۰ م.م.م</td>
+                                        <td class="text-left text-amber-400">متوسط (سابقه قطع گاز)</td>
+                                    </tr>
+                                    <tr class="bg-blue-600/20 border-r-4 border-r-blue-500">
+                                        <td class="py-6 px-4 font-bold text-blue-300">دریایی (خزر استریم)</td>
+                                        <td class="text-center font-bold text-emerald-400 text-2xl">۷۳ م.م.م</td>
+                                        <td class="text-left font-bold text-emerald-400">کم (ریسک قابل مدیریت)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: Scenarios & Benefits -->
+        <section class="slide" id="slide-3" data-steps="2">
+             <div class="w-full h-full flex flex-col justify-center">
+                <h2 class="text-4xl font-bold text-emerald-400 mb-10 flex items-center gap-4">
+                    <i class="ph ph-chart-line-up text-5xl"></i>
+                    ۳. سناریوهای اقتصادی و دستاوردها
+                </h2>
+
+                <div class="space-y-8">
+                    
+                    <!-- Step 1: Scenarios -->
+                    <div class="step" data-step="1">
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <!-- S1 -->
+                            <div class="glass-panel p-6 rounded-2xl border-t-4 border-t-slate-500 hover:-translate-y-2 transition duration-300">
+                                <h4 class="text-slate-400 font-bold mb-2 text-sm">سناریوی ۱</h4>
+                                <h3 class="text-xl font-bold text-white mb-4">مصرف داخلی</h3>
+                                <p class="text-sm text-slate-400 mb-4">جایگزینی گاز روسیه با سوخت مایع نیروگاه‌ها</p>
+                                <div class="text-2xl font-bold text-emerald-400">۵ میلیارد $</div>
+                                <div class="text-xs text-emerald-600">صرفه‌جویی</div>
+                            </div>
+                            <!-- S2 -->
+                            <div class="glass-panel p-6 rounded-2xl border-t-4 border-t-blue-500 hover:-translate-y-2 transition duration-300">
+                                <h4 class="text-blue-300 font-bold mb-2 text-sm">سناریوی ۲</h4>
+                                <h3 class="text-xl font-bold text-white mb-4">سوآپ گازی</h3>
+                                <p class="text-sm text-slate-400 mb-4">انتقال به عراق/پاکستان (۲۰٪ حق سوآپ)</p>
+                                <div class="text-2xl font-bold text-emerald-400">۴.۸ میلیارد $</div>
+                                <div class="text-xs text-emerald-600">درآمد</div>
+                            </div>
+                            <!-- S3 -->
+                            <div class="glass-panel p-6 rounded-2xl border-t-4 border-t-emerald-500 bg-emerald-900/20 hover:-translate-y-2 transition duration-300 ring-2 ring-emerald-500/30">
+                                <h4 class="text-emerald-300 font-bold mb-2 text-sm">سناریوی طلایی</h4>
+                                <h3 class="text-xl font-bold text-white mb-4">جایگزینی گازوئیل</h3>
+                                <p class="text-sm text-slate-400 mb-4">آزادسازی ۱۲.۷ میلیارد لیتر گازوئیل برای صادرات</p>
+                                <div class="text-3xl font-bold text-emerald-400">۷.۶ میلیارد $</div>
+                                <div class="text-xs text-emerald-600">سود خالص</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Strategic Benefits -->
+                    <div class="step" data-step="2">
+                        <h3 class="text-2xl font-bold text-white mb-6 flex items-center">
+                            <span class="step-badge bg-blue-600 border-none">۲</span>
+                            دستاوردهای راهبردی
+                        </h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="glass-panel p-5 rounded-xl border-r-4 border-r-blue-600">
+                                <h4 class="font-bold text-blue-300 mb-2">تثبیت کریدور شمال-جنوب</h4>
+                                <p class="text-sm text-slate-400">ایجاد انگیزه حیاتی برای روسیه جهت تکمیل زیرساخت‌های ریلی و جاده‌ای در ایران.</p>
+                            </div>
+                            <div class="glass-panel p-5 rounded-xl border-r-4 border-r-red-600">
+                                <h4 class="font-bold text-red-400 mb-2">تغییر پارادایم روابط</h4>
+                                <p class="text-sm text-slate-400">تبدیل شدن از «رقیب گازی» به «مکمل» و شریک استراتژیک در بازار جهانی انرژی.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+             </div>
+        </section>
+
+    </main>
+
+    <!-- کنترلر -->
+    <footer class="fixed bottom-0 left-0 w-full p-6 flex justify-between items-end z-50 pointer-events-none">
+        <div class="pointer-events-auto flex gap-4">
+            <button onclick="changeSlide(-1)" class="bg-slate-800/80 hover:bg-slate-700 text-white p-4 rounded-full backdrop-blur-md transition border border-slate-700 group">
+                <i class="ph ph-caret-right text-xl group-hover:scale-110 transition"></i>
+            </button>
+            <button onclick="changeSlide(1)" id="btn-next" class="bg-blue-700 hover:bg-blue-600 text-white p-4 rounded-full backdrop-blur-md transition shadow-lg shadow-blue-600/30 group pl-6 pr-6 flex items-center gap-2">
+                <span id="btn-next-text" class="text-sm font-bold">بعدی</span>
+                <i id="btn-next-icon" class="ph ph-caret-left text-xl group-hover:-translate-x-1 transition"></i>
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        // Config
+        Chart.defaults.font.family = 'Vazirmatn';
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.scale.grid.color = 'rgba(255,255,255,0.05)';
+        
+        let currentSlideIndex = 0;
+        let slideStepsProgress = {}; 
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        let chartInstance = null;
+
+        slides.forEach((slide, index) => {
+            slideStepsProgress[index] = 0;
+            const steps = slide.querySelectorAll('.step');
+            steps.forEach(step => step.classList.remove('visible'));
+        });
+
+        function updateUI() {
+            const nextBtn = document.getElementById('btn-next');
+            const nextBtnText = document.getElementById('btn-next-text');
+            const nextBtnIcon = document.getElementById('btn-next-icon');
+
+            slides.forEach((slide, index) => {
+                if (index === currentSlideIndex) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            const currentSlideEl = slides[currentSlideIndex];
+            const totalStepsInSlide = parseInt(currentSlideEl.getAttribute('data-steps') || 0);
+            const currentStep = slideStepsProgress[currentSlideIndex];
+            
+            if (currentSlideIndex === totalSlides - 1 && currentStep === totalStepsInSlide) {
+                nextBtnText.innerText = "خروج";
+                nextBtnIcon.classList.remove('ph-caret-left');
+                nextBtnIcon.classList.add('ph-sign-out');
+                nextBtn.classList.remove('bg-blue-700', 'hover:bg-blue-600', 'shadow-blue-600/30');
+                nextBtn.classList.add('bg-slate-700', 'hover:bg-slate-600', 'border', 'border-slate-500');
+            } else {
+                nextBtnText.innerText = "بعدی";
+                nextBtnIcon.classList.add('ph-caret-left');
+                nextBtnIcon.classList.remove('ph-sign-out');
+                nextBtn.classList.remove('bg-slate-700', 'hover:bg-slate-600', 'border', 'border-slate-500');
+                nextBtn.classList.add('bg-blue-700', 'hover:bg-blue-600', 'shadow-blue-600/30');
+            }
+        }
+
+        function changeSlide(direction) {
+            const currentSlideEl = slides[currentSlideIndex];
+            const totalStepsInSlide = parseInt(currentSlideEl.getAttribute('data-steps') || 0);
+            const currentStep = slideStepsProgress[currentSlideIndex];
+
+            if (direction === 1) {
+                if (currentSlideIndex === totalSlides - 1 && currentStep === totalStepsInSlide) {
+                    window.location.href = "./index.html";
+                    return;
+                }
+
+                if (currentStep < totalStepsInSlide) {
+                    slideStepsProgress[currentSlideIndex]++;
+                    const stepEl = currentSlideEl.querySelector(`.step[data-step="${slideStepsProgress[currentSlideIndex]}"]`);
+                    if (stepEl) {
+                        stepEl.classList.add('visible');
+                        if (currentSlideIndex === 1 && slideStepsProgress[currentSlideIndex] === 2) {
+                            setTimeout(renderRevenueChart, 300);
+                        }
+                    }
+                } else {
+                    if (currentSlideIndex < totalSlides - 1) {
+                        currentSlideIndex++;
+                    }
+                }
+            } else {
+                if (currentStep > 0) {
+                    const stepEl = currentSlideEl.querySelector(`.step[data-step="${currentStep}"]`);
+                    if (stepEl) stepEl.classList.remove('visible');
+                    slideStepsProgress[currentSlideIndex]--;
+                } else {
+                    if (currentSlideIndex > 0) {
+                        currentSlideIndex--;
+                    }
+                }
+            }
+            updateUI();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === ' ') changeSlide(1); 
+            else if (e.key === 'ArrowRight') changeSlide(-1);
+        });
+
+        function renderRevenueChart() {
+            if (chartInstance) return; 
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['اوج صادرات (۲۰۲۱)', 'پس از بحران (۲۰۲۴)'],
+                    datasets: [{
+                        label: 'درآمد صادراتی گاز (میلیارد دلار)',
+                        data: [63.5, 40],
+                        backgroundColor: ['#3b82f6', '#ef4444'],
+                        borderWidth: 0,
+                        borderRadius: 8,
+                        barPercentage: 0.5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 1500,
+                        easing: 'easeOutQuart'
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: 'سقوط درآمد گازی روسیه',
+                            color: '#94a3b8',
+                            font: { family: 'Vazirmatn', size: 16 },
+                            padding: { bottom: 20 }
+                        },
+                        datalabels: {
+                            align: 'top',
+                            color: '#fff',
+                            font: { family: 'Vazirmatn', weight: 'bold', size: 14 },
+                            formatter: (value) => value + ' B$'
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#94a3b8', font: { family: 'Vazirmatn' } }
+                        },
+                        x: { 
+                            grid: { display: false },
+                            ticks: { color: '#cbd5e1', font: { family: 'Vazirmatn', size: 14 } }
+                        }
+                    }
+                },
+                plugins: [ChartDataLabels]
+            });
+        }
+    </script>
+</body>
+</html>

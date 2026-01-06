@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نگاشت تجارت خارجی ایران</title>
+    
+    <!-- فونت وزیر متن -->
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;300;400;700;900&display=swap" rel="stylesheet">
+
+    <!-- 
+        دستورالعمل نصب آفلاین:
+        1. فایل d3.v7.min.js
+        2. فایل topojson-client.min.js
+        3. فایل world-data.js
+        4. فایل Flag_of_Iran.svg
+        5. فایل 12.png (لوگو)
+        را در کنار این فایل قرار دهید.
+    -->
+
+    <script src="d3.v7.min.js"></script>
+    <script src="topojson-client.min.js"></script>
+    <script src="world-data.js"></script>
+
+    <style>
+        /* --- تنظیمات کلی و فونت --- */
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: #0f172a;
+            background-image: radial-gradient(circle at 50% 50%, #1e3a8a 0%, #020617 100%);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* --- تابلوی نقشه --- */
+        #board-frame {
+            width: 90%;
+            height: 85%;
+            background-color: #0b1120;
+            border-radius: 30px;
+            position: relative;
+            /* بوردر برای تفکیک بهتر */
+            border: 2px solid rgba(255, 255, 255, 0.15); 
+            box-shadow: 
+                0 25px 60px rgba(0,0,0,0.6),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+
+        /* --- صفحه معرفی (Intro Overlay) --- */
+        #intro-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(11, 17, 32, 0.85); /* پس‌زمینه تیره و شفاف */
+            backdrop-filter: blur(15px); /* تار کردن پشت صفحه */
+            z-index: 1000; /* بالاترین لایه */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: white;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1); /* انیمیشن نرم محو شدن */
+            border-radius: 28px; /* هماهنگ با گردی کادر اصلی */
+        }
+
+        #intro-overlay.hidden {
+            opacity: 0;
+            pointer-events: none; /* غیرفعال کردن کلیک بعد از محو شدن */
+            transform: scale(1.1); /* کمی زوم هنگام محو شدن */
+        }
+
+        .intro-content {
+            max-width: 600px;
+            padding: 20px;
+        }
+
+        .intro-title {
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 15px;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            line-height: 1.4;
+        }
+
+        .intro-sub {
+            font-size: 18px;
+            font-weight: 300;
+            color: #cbd5e1;
+            margin-bottom: 50px;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .start-btn {
+            padding: 14px 40px;
+            background: linear-gradient(135deg, #2563eb, #1e40af);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 50px;
+            color: white;
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(37, 99, 235, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.6);
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        }
+
+        .start-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* --- سایر استایل‌ها --- */
+        svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            background: radial-gradient(circle at 50% 50%, #1e293b 0%, #020617 100%);
+        }
+
+        .country {
+            fill: #334155;
+            stroke: #475569;
+            stroke-width: 0.5px;
+            transition: all 0.3s ease;
+        }
+
+        .country:hover {
+            fill: #475569;
+        }
+
+        .country-china {
+            fill: #be123c !important; 
+            stroke: #f43f5e !important;
+            fill-opacity: 0.8;
+        }
+        
+        .country-russia {
+            fill: #1d4ed8 !important; 
+            stroke: #3b82f6 !important;
+            fill-opacity: 0.8;
+        }
+
+        .country-resistance {
+            fill: #d97706 !important; 
+            stroke: #f59e0b !important;
+            fill-opacity: 0.8;
+        }
+
+        .country-iran-border {
+            fill: none;
+            stroke: #fbbf24 !important;
+            stroke-width: 1.5px !important;
+            pointer-events: none;
+        }
+
+        .country-label {
+            font-family: 'Vazirmatn', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            text-anchor: middle;
+            fill: rgba(255,255,255,0.9);
+            pointer-events: none;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .country-clickable {
+            cursor: pointer;
+        }
+        .country-clickable:hover {
+            filter: brightness(1.2);
+            stroke-width: 1px;
+        }
+        
+        .info-box-container {
+            font-family: 'Vazirmatn', sans-serif;
+            direction: rtl;
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.15);
+            color: white;
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .info-box-container:hover {
+            transform: scale(1.05);
+            z-index: 100;
+            border-color: rgba(255,255,255,0.4);
+        }
+
+        .info-title {
+            font-weight: 900;
+            font-size: 16px;
+            margin-bottom: 6px;
+            display: block;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        .info-sub {
+            font-weight: 400;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #e2e8f0;
+            display: block;
+        }
+
+        .box-china { background: linear-gradient(135deg, rgba(190, 18, 60, 0.4), rgba(15, 23, 42, 0.6)); border-right: 4px solid #f43f5e; }
+        .box-russia { background: linear-gradient(135deg, rgba(29, 78, 216, 0.4), rgba(15, 23, 42, 0.6)); border-right: 4px solid #3b82f6; }
+        .box-resistance { background: linear-gradient(135deg, rgba(217, 119, 6, 0.4), rgba(15, 23, 42, 0.6)); border-right: 4px solid #f59e0b; }
+
+        .trade-route {
+            fill: none;
+            stroke-width: 2.5px;
+            opacity: 0.9;
+            pointer-events: none;
+            stroke-linecap: round;
+        }
+        
+        .engraved-header {
+            position: absolute;
+            bottom: 30px;
+            left: 40px; 
+            right: auto; 
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            direction: ltr; 
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border-radius: 15px;
+            padding: 10px 20px;
+            transition: all 0.3s;
+        }
+        
+        .engraved-header:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .header-logo img {
+            width: 45px; 
+            height: auto;
+            border: none;
+            padding: 0;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+
+        .header-text {
+            color: rgba(255,255,255,0.85);
+            text-align: left;
+            text-shadow: none;
+        }
+        .header-text h1 {
+            margin: 0;
+            font-size: 14px; 
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        .header-text p {
+            margin: 2px 0 0;
+            font-size: 10px; 
+            color: rgba(255,255,255,0.5);
+            font-weight: 400;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        #loader {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: #94a3b8;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="board-frame">
+        <!-- صفحه معرفی (Overlay) -->
+        <div id="intro-overlay">
+            <div class="intro-content">
+                <h1 class="intro-title">۴ اولویت مهم تجارت خارجی ایران</h1>
+                <p class="intro-sub">بلوک‌سازی با محوریت ایران در منطقه</p>
+                <button class="start-btn" onclick="startPresentation()">شروع</button>
+            </div>
+        </div>
+
+        <!-- هدر حک شده روی نقشه -->
+        <div class="engraved-header">
+            <div class="header-logo">
+                <img src="12.png" alt="ITAN Logo">
+            </div>
+            <div class="header-text">
+                <h1>شبکه کانون‌های تفکر ایران</h1>
+                <p>Iran Think Tanks Network (ITAN)</p>
+            </div>
+        </div>
+
+        <div id="map-wrapper" style="width:100%; height:100%;"></div>
+
+        <div id="loader">در حال بارگذاری نقشه...</div>
+    </div>
+
+    <script>
+        // --- مدیریت نمایش یکباره Intro ---
+        // اگر قبلاً دیده شده، بلافاصله مخفی شود
+        if (sessionStorage.getItem('introSeen') === 'true') {
+            const overlay = document.getElementById('intro-overlay');
+            if (overlay) {
+                overlay.style.display = 'none';
+            }
+        }
+
+        // تابع شروع ارائه و محو کردن صفحه ورودی
+        function startPresentation() {
+            const overlay = document.getElementById('intro-overlay');
+            overlay.classList.add('hidden');
+            
+            // ذخیره وضعیت در SessionStorage (تا بسته شدن تب باقی می‌ماند)
+            sessionStorage.setItem('introSeen', 'true');
+        }
+
+        const container = document.getElementById('board-frame');
+        let width = container.clientWidth;
+        let height = container.clientHeight;
+        
+        const center = [60.0, 32.0]; 
+
+        const targetCountries = {
+            364: { name: "ایران", type: "hub", flag: "Flag_of_Iran.svg", info: null },
+            156: { 
+                name: "چین", 
+                type: "china", 
+                link: "./چین.html",
+                info: { title: "پترو-یوآن", sub: "فروش یوآنی نفت در قبال سرمایه‌گذاری و جهش تولید", side: "right", offsetY: 20 }
+            },
+            643: { 
+                name: "روسیه", 
+                type: "russia", 
+                link: "./روسیه.html",
+                info: { title: "خزر استریم", sub: "تبدیل ایران به هاب انرژی منطقه با مشارکت روسیه", side: "right", offsetY: 60 }
+            },
+            368: { 
+                name: "عراق", 
+                type: "resistance", 
+                link: "./عراق.html",
+                info: { title: "اتحاد نفتی", sub: "طرح راهبردی پالایشگاه‌سازی فراسرزمینی ایران و عراق", side: "left", offsetY: -10 }
+            },
+            887: { 
+                name: "یمن", 
+                type: "resistance", 
+                link: "./یمن.html",
+                info: { title: "بیمه آمنین", sub: "نظم جدید در دریای سرخ و فرصت‌های راهبردی بیمه", side: "left", offsetY: 20 }
+            }
+        };
+
+        const targetIds = Object.keys(targetCountries).map(Number);
+
+        const svg = d3.select("#map-wrapper").append("svg")
+            .attr("viewBox", `0 0 ${width} ${height}`)
+            .attr("preserveAspectRatio", "xMidYMid slice");
+
+        const defs = svg.append("defs");
+        
+        const gradChina = defs.append("linearGradient").attr("id", "gradChina").attr("gradientUnits", "userSpaceOnUse");
+        gradChina.append("stop").attr("offset", "0%").attr("stop-color", "#059669");
+        gradChina.append("stop").attr("offset", "100%").attr("stop-color", "#f43f5e");
+
+        const gradRussia = defs.append("linearGradient").attr("id", "gradRussia").attr("gradientUnits", "userSpaceOnUse");
+        gradRussia.append("stop").attr("offset", "0%").attr("stop-color", "#059669");
+        gradRussia.append("stop").attr("offset", "100%").attr("stop-color", "#3b82f6");
+
+        const gradRes = defs.append("linearGradient").attr("id", "gradRes").attr("gradientUnits", "userSpaceOnUse");
+        gradRes.append("stop").attr("offset", "0%").attr("stop-color", "#059669");
+        gradRes.append("stop").attr("offset", "100%").attr("stop-color", "#f59e0b");
+
+        const projection = d3.geoMercator()
+            .center(center) 
+            .translate([width / 2, height / 2])
+            .scale(width < 768 ? 200 : 400);
+
+        const path = d3.geoPath().projection(projection);
+        
+        const g = svg.append("g"); 
+        const labelsG = svg.append("g"); 
+        const linesG = svg.append("g");
+        const iranFlagG = svg.append("g");
+        const infoBoxesG = svg.append("g"); 
+        
+        function initMap() {
+            if (typeof worldData === 'undefined') {
+                document.getElementById("loader").innerHTML = "خطا: فایل world-data.js یافت نشد.";
+                return;
+            }
+
+            try {
+                document.getElementById("loader").style.display = 'none';
+
+                const world = worldData; 
+                const countries = topojson.feature(world, world.objects.countries).features;
+                const iranGeo = countries.find(d => parseInt(d.id) === 364);
+                const iranCentroid = path.centroid(iranGeo);
+
+                const zoom = d3.zoom()
+                    .scaleExtent([1, 8])
+                    .on("zoom", (event) => {
+                        g.attr("transform", event.transform);
+                        labelsG.attr("transform", event.transform);
+                        iranFlagG.attr("transform", event.transform);
+                        linesG.attr("transform", event.transform);
+                        infoBoxesG.attr("transform", event.transform);
+                        g.selectAll("path.country").style("stroke-width", 0.5 / event.transform.k + "px");
+                        linesG.selectAll("path.trade-route").style("stroke-width", 2.5 / event.transform.k + "px");
+                        iranFlagG.selectAll("path").style("stroke-width", 1.5 / event.transform.k + "px");
+                    });
+
+                svg.call(zoom);
+
+                g.selectAll("path.country")
+                    .data(countries)
+                    .enter().append("path")
+                    .filter(d => parseInt(d.id) !== 364) 
+                    .attr("class", d => {
+                        const id = parseInt(d.id);
+                        if (targetCountries[id]) {
+                            const type = targetCountries[id].type;
+                            let cls = "country ";
+                            if (type === 'china') return cls + "country-china country-clickable";
+                            if (type === 'russia') return cls + "country-russia country-clickable";
+                            if (type === 'resistance') return cls + "country-resistance country-clickable";
+                            return cls;
+                        }
+                        return "country";
+                    })
+                    .attr("d", path)
+                    .on("click", (event, d) => {
+                        const id = parseInt(d.id);
+                        const targetInfo = targetCountries[id];
+                        
+                        if (targetInfo && targetInfo.link) {
+                            const bounds = path.bounds(d);
+                            const dx = bounds[1][0] - bounds[0][0];
+                            const dy = bounds[1][1] - bounds[0][1];
+                            let x = (bounds[0][0] + bounds[1][0]) / 2;
+                            let y = (bounds[0][1] + bounds[1][1]) / 2;
+
+                            if (id === 643) {
+                                y += 40; 
+                                x += 500; // Changed to 180 to shift Russia far right
+                            }
+                            
+                            const scale = Math.max(1, Math.min(8, 0.9 / Math.max(dx / width, dy / height)));
+                            const translate = [width / 2 - scale * x, height / 2 - scale * y];
+
+                            svg.transition()
+                                .duration(2000)
+                                .call( zoom.transform, d3.zoomIdentity.translate(translate[0], translate[1]).scale(scale) )
+                                .on("end", () => {
+                                    window.location.href = targetInfo.link;
+                                });
+                        }
+                    })
+                    .append("title")
+                    .text(d => d.properties.name);
+
+                const labelData = countries.filter(d => {
+                    const id = parseInt(d.id);
+                    return targetIds.includes(id) && id !== 364;
+                });
+
+                labelsG.selectAll("text")
+                    .data(labelData)
+                    .enter().append("text")
+                    .attr("class", "country-label")
+                    .attr("transform", d => {
+                        const id = parseInt(d.id);
+                        let [cx, cy] = path.centroid(d);
+                        if (id === 643) cy += 20; 
+                        if (id === 156) cx -= 10; 
+                        return `translate(${cx}, ${cy})`;
+                    })
+                    .attr("dy", ".35em")
+                    .text(d => targetCountries[parseInt(d.id)].name);
+
+                if (iranGeo) {
+                    defs.append("clipPath")
+                        .attr("id", "iran-clip")
+                        .append("path")
+                        .attr("d", path(iranGeo));
+
+                    const bounds = path.bounds(iranGeo);
+                    const x = bounds[0][0], y = bounds[0][1];
+                    const w = bounds[1][0] - x, h = bounds[1][1] - y;
+
+                    iranFlagG.append("image")
+                        .attr("xlink:href", "Flag_of_Iran.svg")
+                        .attr("x", x).attr("y", y)
+                        .attr("width", w).attr("height", h)
+                        .attr("preserveAspectRatio", "none")
+                        .attr("clip-path", "url(#iran-clip)")
+                        .style("cursor", "default")
+                        .append("title").text("ایران");
+
+                    iranFlagG.append("path")
+                        .datum(iranGeo)
+                        .attr("d", path)
+                        .attr("class", "country-iran-border");
+                }
+
+                targetIds.forEach(id => {
+                    if (id === 364) return;
+                    const targetGeo = countries.find(d => parseInt(d.id) === id);
+                    if (targetGeo) {
+                        const targetCentroid = path.centroid(targetGeo);
+                        const type = targetCountries[id].type;
+
+                        let startX = iranCentroid[0];
+                        let startY = iranCentroid[1];
+
+                        if (type === 'russia') {
+                            startY -= 15; 
+                            startX -= 30; 
+                        }
+
+                        const dx = targetCentroid[0] - startX;
+                        const dy = targetCentroid[1] - startY;
+                        const dr = Math.sqrt(dx * dx + dy * dy);
+                        
+                        let strokeUrl = "url(#gradRes)";
+                        if (type === 'china') strokeUrl = "url(#gradChina)";
+                        if (type === 'russia') strokeUrl = "url(#gradRussia)";
+
+                        const routePath = linesG.append("path")
+                            .attr("d", `M${startX},${startY}A${dr},${dr} 0 0,1 ${targetCentroid[0]},${targetCentroid[1]}`)
+                            .attr("class", "trade-route")
+                            .style("stroke", strokeUrl);
+
+                        const totalLength = routePath.node().getTotalLength();
+                        routePath
+                            .attr("stroke-dasharray", totalLength + " " + totalLength)
+                            .attr("stroke-dashoffset", totalLength)
+                            .transition()
+                            .duration(2000)
+                            .ease(d3.easeCubicOut)
+                            .attr("stroke-dashoffset", 0);
+                    }
+                });
+
+                targetIds.forEach(id => {
+                    const data = targetCountries[id];
+                    if (!data.info) return;
+
+                    const geo = countries.find(d => parseInt(d.id) === id);
+                    if (!geo) return;
+
+                    let [cx, cy] = path.centroid(geo);
+                    
+                    if (id === 643) cy += 30; 
+                    if (id === 156) cx -= 0;  
+
+                    const side = data.info.side; 
+                    const offsetY = data.info.offsetY || 0;
+                    
+                    const boxWidth = 200; 
+                    const boxHeight = 100;
+                    const marginX = 25;
+
+                    const boxX = side === 'right' ? cx + marginX : cx - marginX - boxWidth;
+                    const boxY = cy + offsetY - (boxHeight / 2);
+
+                    let boxClass = "box-resistance";
+                    if (data.type === 'china') boxClass = "box-china";
+                    if (data.type === 'russia') boxClass = "box-russia";
+
+                    infoBoxesG.append("line")
+                        .attr("x1", cx)
+                        .attr("y1", cy)
+                        .attr("x2", side === 'right' ? boxX : boxX + boxWidth)
+                        .attr("y2", boxY + boxHeight/2)
+                        .attr("stroke", "rgba(255,255,255,0.4)")
+                        .attr("stroke-width", 1.5)
+                        .attr("stroke-dasharray", "3,3");
+
+                    const fo = infoBoxesG.append("foreignObject")
+                        .attr("x", boxX)
+                        .attr("y", boxY)
+                        .attr("width", boxWidth)
+                        .attr("height", 140)
+                        .style("overflow", "visible");
+
+                    fo.append("xhtml:div")
+                        .attr("class", `info-box-container ${boxClass}`)
+                        .html(`
+                            <span class="info-title">${data.info.title}</span>
+                            <span class="info-sub">${data.info.sub}</span>
+                        `);
+                });
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById("loader").innerHTML = "خطا در پردازش داده‌ها.";
+            }
+        }
+
+        if (typeof d3 === 'undefined' || typeof topojson === 'undefined') {
+            document.getElementById("loader").innerHTML = "کتابخانه‌ها بارگذاری نشده‌اند.";
+        } else {
+            initMap();
+        }
+
+        window.addEventListener('resize', () => location.reload());
+    </script>
+</body>
+</html>
